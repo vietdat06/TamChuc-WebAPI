@@ -1,0 +1,6 @@
+@TChuc_HostAddress = http://localhost:5250
+
+GET {{TChuc_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
