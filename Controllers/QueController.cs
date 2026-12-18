@@ -16,7 +16,7 @@ namespace TChuc.Controllers
             _queService = queService;
         }
 
-        // --- UC-04: Rút quẻ ngẫu nhiên ---
+        // Rút quẻ ngẫu nhiên
         [HttpPost("que/rut-que")]
         public async Task<IActionResult> RutQue([FromBody] RutQueRequestDTO request)
         {
@@ -30,7 +30,7 @@ namespace TChuc.Controllers
             return Ok(new { message = "Rút quẻ thành công", data = result });
         }
 
-        // --- UC-04: Lấy lịch sử rút quẻ ---
+        // Lấy lịch sử rút quẻ
         [HttpGet("que/lich-su")]
         public async Task<IActionResult> LayLichSu([FromQuery] int maNguoiDung)
         {
@@ -41,7 +41,7 @@ namespace TChuc.Controllers
             return Ok(new { total = data.Count, data });
         }
 
-        // --- UC-09: Lấy danh sách & Tìm kiếm quẻ ---
+        // Lấy danh sách & Tìm kiếm quẻ
         [HttpGet("admin/que")]
         public async Task<IActionResult> LayDanhSachQue(
             [FromQuery] string? keyword,
@@ -52,7 +52,7 @@ namespace TChuc.Controllers
             return Ok(new { total = data.Count, data });
         }
 
-        // --- UC-09: Thêm mới quẻ ---
+        // Thêm mới quẻ 
         [HttpPost("admin/que")]
         public async Task<IActionResult> ThemQue([FromBody] QueCreateUpdateDTO dto)
         {
@@ -66,7 +66,7 @@ namespace TChuc.Controllers
             return StatusCode(201, new { message, data });
         }
 
-        // --- UC-09: Cập nhật quẻ ---
+        // Cập nhật quẻ 
         [HttpPut("admin/que/{maQue}")]
         public async Task<IActionResult> SuaQue(int maQue, [FromBody] QueCreateUpdateDTO dto)
         {
@@ -80,7 +80,7 @@ namespace TChuc.Controllers
             return Ok(new { message, data });
         }
 
-        // --- UC-09: Xóa quẻ ---
+        // Xóa quẻ
         [HttpDelete("admin/que/{maQue}")]
         public async Task<IActionResult> XoaQue(int maQue)
         {

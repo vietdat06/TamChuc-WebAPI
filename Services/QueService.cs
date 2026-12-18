@@ -11,11 +11,11 @@ namespace TChuc.Services
 {
     public interface IQueService
     {
-        // UC-04: Rút quẻ
+        // Rút quẻ
         Task<KetQuaRutQueDTO?> RutQueAsync(RutQueRequestDTO request);
         Task<List<LichSuRutQueDTO>> LayLichSuRutQueAsync(int maNguoiDung);
 
-        // UC-09: Quản lý dữ liệu quẻ
+        // Quản lý dữ liệu quẻ
         Task<List<QueResponseDTO>> LayDanhSachQueAsync(string? keyword, string? loaiQue, bool? trangThai);
         Task<(bool Success, string Message, QueResponseDTO? Data)> ThemQueAsync(QueCreateUpdateDTO dto);
         Task<(bool Success, int StatusCode, string Message, QueResponseDTO? Data)> SuaQueAsync(int maQue, QueCreateUpdateDTO dto);
@@ -31,7 +31,7 @@ namespace TChuc.Services
             _context = context;
         }
 
-        // --- UC-04: Rút quẻ ngẫu nhiên ---
+        // Rút quẻ ngẫu nhiên
         public async Task<KetQuaRutQueDTO?> RutQueAsync(RutQueRequestDTO request)
         {
             var danhSachQue = await _context.Ques
@@ -71,7 +71,7 @@ namespace TChuc.Services
             };
         }
 
-        // --- UC-04: Lấy lịch sử rút quẻ ---
+        // Lấy lịch sử rút quẻ
         public async Task<List<LichSuRutQueDTO>> LayLichSuRutQueAsync(int maNguoiDung)
         {
             return await _context.LichsuRutques
@@ -94,7 +94,7 @@ namespace TChuc.Services
                 .ToListAsync();
         }
 
-        // --- UC-09: Lấy danh sách & Tìm kiếm quẻ ---
+        // Lấy danh sách & Tìm kiếm quẻ
         public async Task<List<QueResponseDTO>> LayDanhSachQueAsync(string? keyword, string? loaiQue, bool? trangThai)
         {
             var query = _context.Ques.AsQueryable();
@@ -132,7 +132,7 @@ namespace TChuc.Services
             }).ToListAsync();
         }
 
-        // --- UC-09: Thêm mới quẻ ---
+        // Thêm mới quẻ
         public async Task<(bool Success, string Message, QueResponseDTO? Data)> ThemQueAsync(QueCreateUpdateDTO dto)
         {
             bool exists = await _context.Ques.AnyAsync(q =>
@@ -166,7 +166,7 @@ namespace TChuc.Services
             });
         }
 
-        // --- UC-09: Cập nhật thông tin quẻ ---
+        // Cập nhật thông tin quẻ
         public async Task<(bool Success, int StatusCode, string Message, QueResponseDTO? Data)> SuaQueAsync(int maQue, QueCreateUpdateDTO dto)
         {
             var entity = await _context.Ques.FindAsync(maQue);
@@ -201,7 +201,7 @@ namespace TChuc.Services
             });
         }
 
-        // --- UC-09: Xóa dữ liệu quẻ ---
+        // Xóa dữ liệu quẻ
         public async Task<(bool Success, int StatusCode, string Message)> XoaQueAsync(int maQue)
         {
             var entity = await _context.Ques.FindAsync(maQue);
