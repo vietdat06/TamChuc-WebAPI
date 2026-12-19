@@ -12,6 +12,8 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+builder.Services.AddScoped<TChuc.Services.IQueService, TChuc.Services.QueService>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
