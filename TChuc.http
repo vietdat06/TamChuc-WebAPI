@@ -1,6 +1,28 @@
 @TChuc_HostAddress = http://localhost:5250
+@Token = YOUR_JWT_TOKEN_HERE
 
-GET {{TChuc_HostAddress}}/weatherforecast/
+### Xem số người đang cùng thực hành (Public)
+GET {{TChuc_HostAddress}}/api/tu-tap/dang-thuc-hanh
 Accept: application/json
 
-###
+### Lấy danh sách bài giảng / video (Public)
+GET {{TChuc_HostAddress}}/api/baigiang-video
+Accept: application/json
+
+### Lấy danh sách thông tin chùa Tam Chúc (Public)
+GET {{TChuc_HostAddress}}/api/thong-tin-chua
+Accept: application/json
+
+### Rút quẻ (Yêu cầu JWT)
+POST {{TChuc_HostAddress}}/api/que/rut-que
+Authorization: Bearer {{Token}}
+Content-Type: application/json
+
+{
+  "loiCauNguyen": "Cầu bình an cho gia đình"
+}
+
+### Xem tổng điểm và cấp bậc công đức (Yêu cầu JWT)
+GET {{TChuc_HostAddress}}/api/cong-duc/thong-tin
+Authorization: Bearer {{Token}}
+Accept: application/json
