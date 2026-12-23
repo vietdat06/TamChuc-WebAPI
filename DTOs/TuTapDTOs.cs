@@ -1,0 +1,65 @@
+namespace TChuc.DTOs;
+
+public class LichSuTuTapItemDto
+{
+    public int MaLichSuTuTap { get; set; }
+    public int MaNguoiDung { get; set; }
+    public string LoaiHinh { get; set; } = string.Empty;
+    public int SoLanGoHoacTrangHat { get; set; }
+    public int? ThoiLuongPhien { get; set; }
+    public DateOnly ThoiGianThucHien { get; set; }
+}
+
+public class ThongKeTheoLoaiHinhDto
+{
+    public string LoaiHinh { get; set; } = string.Empty;
+    public int SoPhien { get; set; }
+    public long TongSoLanGoHoacTrangHat { get; set; }
+    public long TongThoiLuongPhien { get; set; }
+}
+
+public class ThongKeTuTapResponseDto
+{
+    public int TongSoPhien { get; set; }
+    public long TongSoLanGoHoacTrangHat { get; set; }
+    public long TongThoiLuongPhien { get; set; }
+    public List<ThongKeTheoLoaiHinhDto> ThongKeTheoLoaiHinh { get; set; } = [];
+    public List<LichSuTuTapItemDto> LichSuGanDay { get; set; } = [];
+}
+
+public class DangThucHanhResponseDto
+{
+    public int TongDangThucHanh { get; set; }
+    public Dictionary<string, int> ChiTiet { get; set; } = new();
+    public DateTime ThoiDiemCapNhat { get; set; }
+}
+
+public class CapNhatTrangThaiThucHanhRequestDto
+{
+    public string? HanhDong { get; set; }
+    public string? LoaiHinh { get; set; }
+    public string? LoaiHinhCu { get; set; }
+}
+
+public class CapNhatTrangThaiThucHanhResponseDto : DangThucHanhResponseDto
+{
+    public string Message { get; set; } = string.Empty;
+}
+
+public class LuuLichSuTuTapRequestDto
+{
+    public string? LoaiHinh { get; set; }
+    public int? SoLanGoHoacTrangHat { get; set; }
+    public int? ThoiLuongPhien { get; set; }
+}
+
+public class LuuLichSuTuTapResponseDto
+{
+    public string Message { get; set; } = string.Empty;
+    public LichSuTuTapItemDto LichSuTuTap { get; set; } = new();
+    public bool DuocCongDiem { get; set; }
+    public int DiemCongDucNhanDuoc { get; set; }
+    public int TongDiemCongDucMoi { get; set; }
+    public string? LyDoKhongCongDiem { get; set; }
+    public DangThucHanhResponseDto SoNguoiDangThucHanh { get; set; } = new();
+}
