@@ -1,6 +1,31 @@
 @TChuc_HostAddress = http://localhost:5250
 @Token = YOUR_JWT_TOKEN_HERE
 
+### Đăng ký tài khoản mới (mặc định vai trò User)
+POST {{TChuc_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "hoTen": "Nguyễn Văn A",
+  "email": "user@tamchuc.local",
+  "matKhau": "MatKhau123!",
+  "soDienThoai": "0912345678"
+}
+
+### Đăng nhập lấy JWT token
+POST {{TChuc_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "user@tamchuc.local",
+  "matKhau": "MatKhau123!"
+}
+
+### Xem thông tin tài khoản hiện tại (Yêu cầu JWT)
+GET {{TChuc_HostAddress}}/api/auth/me
+Authorization: Bearer {{Token}}
+Accept: application/json
+
 ### Xem số người đang cùng thực hành (Public)
 GET {{TChuc_HostAddress}}/api/tu-tap/dang-thuc-hanh
 Accept: application/json

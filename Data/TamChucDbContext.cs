@@ -223,6 +223,10 @@ public partial class TamChucDbContext : DbContext
                 .HasMaxLength(15)
                 .IsUnicode(false)
                 .HasColumnName("soDienThoai");
+            entity.Property(e => e.VaiTro)
+                .HasMaxLength(50)
+                .HasDefaultValue("User")
+                .HasColumnName("vaiTro");
             entity.Property(e => e.TongDiemCongDuc).HasColumnName("tongDiemCongDuc");
             entity.Property(e => e.TrangThai)
                 .HasDefaultValue(true)

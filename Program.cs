@@ -13,6 +13,7 @@ builder.Services.AddDbContext<TamChucDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // Application services
+builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IBaiGiangVideoService, BaiGiangVideoService>();
 builder.Services.AddScoped<ICongDucService, CongDucService>();
 builder.Services.AddScoped<IAdminCongDucService, AdminCongDucService>();
