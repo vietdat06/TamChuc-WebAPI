@@ -15,6 +15,8 @@ public partial class NguoiDung
 
     public string? SoDienThoai { get; set; }
 
+    public string VaiTro { get; set; } = "User";
+
     public int TongDiemCongDuc { get; set; }
 
     public bool TrangThai { get; set; }
