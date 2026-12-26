@@ -1,11 +1,15 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Security.Claims;
 using TChuc.Data;
 using TChuc.Services;
+
+// Đảm bảo thư mục wwwroot tồn tại trước khi tạo WebApplication để UseStaticFiles luôn hoạt động (kể cả khi mới clone)
+Directory.CreateDirectory(Path.Combine(Directory.GetCurrentDirectory(), "wwwroot"));
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -92,6 +96,13 @@ builder.Services
     });
 
 builder.Services.AddAuthorization();
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowWebClient", policy =>
+        policy.AllowAnyOrigin()
+              .AllowAnyHeader()
+              .AllowAnyMethod());
+});
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
@@ -136,10 +147,24 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+else
+{
+    app.UseHttpsRedirection();
+}
 
-app.UseHttpsRedirection();
+app.UseCors("AllowWebClient");
 
 app.UseStaticFiles();
+
+// Hỗ trợ phục vụ tệp media/audio nếu dự án đặt trong thư mục audio/
+var audioRoot = Path.Combine(app.Environment.ContentRootPath, "audio");
+if (Directory.Exists(audioRoot))
+{
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = new PhysicalFileProvider(audioRoot)
+    });
+}
 
 app.UseAuthentication();
 app.UseAuthorization();

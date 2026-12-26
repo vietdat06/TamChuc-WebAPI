@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chùa Tam Chúc Trực Tuyến</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Serif:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <!-- =========================================================================
+       MỤC LỤC CÁC CHỨC NĂNG TRONG FILE HTML DUY NHẤT (SPA)
+       =========================================================================
+       0. THANH ĐIỀU HƯỚNG CHUNG (HEADER) & THANH PHÁT AUDIO NỔI XUYÊN TRANG
+       1. TRANG CHỦ (#view-home)
+          - 1.1. Hero Banner & Số Phật tử đang tu tập trực tuyến
+          - 1.2. Tổng quan Chùa Tam Chúc
+          - 1.3. Danh mục Tu tập & Nghi lễ Trực tuyến
+          - 1.4. Công đức của bạn & Bảng cấp bậc
+       2. TRA CỨU THÔNG TIN CHÙA TAM CHÚC (#view-thong-tin)
+          - 2.1. Thanh tìm kiếm & Bộ lọc danh mục
+          - 2.2. Danh sách thông tin chùa
+          - 2.3. Modal xem chi tiết thông tin chùa
+       3. KHÔNG GIAN TU TẬP TRỰC TUYẾN (#view-tu-tap)
+          - 3.1. Thanh chọn pháp môn tu tập
+          - 3.2. Gõ mõ & Đếm tràng hạt (kèm thống kê & lịch sử phiên)
+          - 3.3. Dâng hương trực tuyến
+          - 3.4. Tụng kinh trực tuyến
+          - 3.5. Rút quẻ đầu năm & Lịch sử rút quẻ
+       4. BÀI GIẢNG, VIDEO & AUDIO KINH PHẬT (#view-bai-giang)
+          - 4.1. Trình phát Audio chính (Now Playing)
+          - 4.2. Bộ lọc loại nội dung & Tìm kiếm
+          - 4.3. Danh sách bài giảng / video / kinh Phật
+          - 4.4. Modal xem chi tiết bài giảng, video & văn bản kinh
+       5. CÔNG ĐỨC & BẢNG VÀNG (#view-cong-duc)
+          - 5.1. Trạng thái khách (mời đăng nhập)
+          - 5.2. 3 thẻ thống kê công đức cá nhân
+          - 5.3. Bộ lọc & Bảng lịch sử tích lũy điểm công đức
+          - 5.4. Bảng 4 cấp bậc công đức
+       6. ĐĂNG NHẬP, ĐĂNG KÝ & CẤU HÌNH API (#view-dang-nhap)
+          - 6.1. Form Đăng nhập Phật tử
+          - 6.2. Form Đăng ký Phật tử
+          - 6.3. Modal cấu hình địa chỉ máy chủ API (API_BASE)
+       7. QUẢN TRỊ HỆ THỐNG – ADMIN (#view-admin)
+          - 7.1. Màn hình kiểm tra quyền Quản trị
+          - 7.2. Menu điều hướng Quản trị (Sidebar)
+          - 7.3. Quản lý Thông tin chùa Tam Chúc
+          - 7.4. Quản lý Kho bài giảng & Kinh Phật
+          - 7.5. Quản lý Kho dữ liệu quẻ
+          - 7.6. Quản lý Công đức & Quy tắc tính điểm
+          - 7.7. Các Modal biểu mẫu & xem chi tiết của Quản trị
+       8. CHÂN TRANG CHUNG (FOOTER)
+       ========================================================================= -->
+
+  <!-- =========================================================================
+       0. THANH ĐIỀU HƯỚNG CHUNG (HEADER) & THANH PHÁT AUDIO NỔI XUYÊN TRANG
+       ========================================================================= -->
+  <header id="site-header"></header>
+
+  <!-- Thẻ Audio duy nhất giúp phát kinh / bài giảng liên tục khi chuyển trang -->
+  <audio id="lec-audio" preload="none"></audio>
+  <div id="mini-player" class="mini-player hidden" aria-label="Trình phát audio thu gọn">
+    <button type="button" class="mp-btn" id="mp-play" title="Phát / Tạm dừng">▶</button>
+    <div class="mp-info" id="mp-info" title="Quay lại trang Bài giảng">
+      <div class="mp-title" id="mp-title">—</div>
+      <div class="mp-sub" id="mp-sub">00:00 / 00:00</div>
+    </div>
+    <button type="button" class="mp-close" id="mp-close" title="Dừng phát">×</button>
+  </div>
+  <!-- /0. HEADER & MINI PLAYER -->
+
+
+  <!-- =========================================================================
+       1. CHỨC NĂNG TRANG CHỦ (#view-home)
+       API: GET /api/thong-tin-chua, GET /api/tu-tap/dang-thuc-hanh,
+            GET /api/cong-duc/thong-tin
+       ========================================================================= -->
+  <div id="view-home" class="spa-view">
+    <main>
+      <!-- 1.1. HERO BANNER & SỐ PHẬT TỬ ĐANG TU TẬP TRỰC TUYẾN -->
+      <section class="hero">
+        <div class="container">
+          <div>
+            <span class="badge"><span class="dot"></span> <span id="home-live-count">—</span> Phật tử đang tu tập trực tuyến</span>
+            <h1 style="margin-top:16px">Chùa Tam Chúc Trực Tuyến</h1>
+            <p class="lead">Chiêm bái tâm linh giữa non nước Ba Sao. Mỗi ngày dành ít phút gõ mõ, lần tràng hạt, dâng hương
+              và nghe pháp thoại để tâm an, trí sáng — mọi lúc, mọi nơi.</p>
+            <div class="hero-actions">
+              <a class="btn btn-primary btn-lg" href="#tu-tap?tab=huong">🕯 Bắt đầu dâng hương</a>
+              <a class="btn btn-outline btn-lg" href="#thong-tin">Tìm hiểu về chùa</a>
+            </div>
+          </div>
+          <div class="hero-media">
+            <img src="assets/img/hero.jpg" alt="Quần thể chùa Tam Chúc" onerror="this.style.minHeight='320px';this.removeAttribute('src')">
+            <div class="caption"><span>📍 Thị trấn Ba Sao, Kim Bảng, Hà Nam</span><span>Mở cửa 06:00 – 21:00</span></div>
+          </div>
+        </div>
+      </section>
+      <!-- /1.1. HERO BANNER -->
+
+      <!-- 1.2. TỔNG QUAN CHÙA TAM CHÚC -->
+      <section class="section section-alt">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2>Tổng quan Chùa Tam Chúc</h2>
+              <p>Quần thể chùa lớn bậc nhất, nơi hội tụ giá trị lịch sử, kiến trúc và văn hóa Phật giáo Việt.</p>
+            </div>
+            <a class="btn btn-outline btn-sm" href="#thong-tin">Xem tất cả →</a>
+          </div>
+          <div class="grid grid-3" id="home-overview-list">
+            <div class="card"><span class="loader"></span></div>
+          </div>
+        </div>
+      </section>
+      <!-- /1.2. TỔNG QUAN CHÙA TAM CHÚC -->
+
+      <!-- 1.3. DANH MỤC TU TẬP & NGHI LỄ TRỰC TUYẾN -->
+      <section class="section">
+        <div class="container">
+          <div class="section-head">
+            <div>
+              <h2>Tu tập &amp; Nghi lễ Trực tuyến</h2>
+              <p>Chọn một pháp môn để bắt đầu thực hành. Mỗi thời khóa đều được ghi nhận vào điểm công đức.</p>
+            </div>
+            <a href="#cong-duc" class="muted" style="font-size:.85rem">Xem quy tắc tích điểm →</a>
+          </div>
+          <div class="grid grid-3">
+            <a class="card card-hover feature" href="#tu-tap?tab=huong" style="color:inherit;text-decoration:none">
+              <div class="top"><span class="icon">🕯</span><span class="count">Mỗi ngày</span></div>
+              <h3>Dâng hương cầu an</h3>
+              <p class="muted" style="font-size:.88rem;margin:0">Thắp nén tâm hương tại Điện Tam Thế, Điện Quán Âm hay Điện Pháp Chủ.</p>
+              <span class="meta">+ điểm công đức / lượt</span>
+            </a>
+            <a class="card card-hover feature" href="#tu-tap?tab=mo" style="color:inherit;text-decoration:none">
+              <div class="top"><span class="icon">🥁</span><span class="count"><b id="home-cnt-mo">0</b> đang gõ</span></div>
+              <h3>Gõ mõ tỉnh tâm</h3>
+              <p class="muted" style="font-size:.88rem;margin:0">Mỗi tiếng mõ một niệm tỉnh thức, đưa tâm về hiện tại an lành.</p>
+              <span class="meta">Ghi nhận theo phiên</span>
+            </a>
+            <a class="card card-hover feature" href="#tu-tap?tab=hat" style="color:inherit;text-decoration:none">
+              <div class="top"><span class="icon">📿</span><span class="count"><b id="home-cnt-hat">0</b> đang niệm</span></div>
+              <h3>Đếm tràng hạt</h3>
+              <p class="muted" style="font-size:.88rem;margin:0">Lần chuỗi 108 hạt kèm câu niệm Phật, giữ tâm chuyên nhất.</p>
+              <span class="meta">108 hạt / vòng</span>
+            </a>
+            <a class="card card-hover feature" href="#bai-giang" style="color:inherit;text-decoration:none">
+              <div class="top"><span class="icon">📖</span><span class="count">Kinh văn</span></div>
+              <h3>Tụng kinh trực tuyến</h3>
+              <p class="muted" style="font-size:.88rem;margin:0">Đọc tụng Kinh Phổ Môn, Kinh Bát Nhã… với văn bản rõ ràng, dễ theo.</p>
+              <span class="meta">Kho kinh Phật →</span>
+            </a>
+            <a class="card card-hover feature" href="#bai-giang" style="color:inherit;text-decoration:none">
+              <div class="top"><span class="icon">🎧</span><span class="count">Pháp thoại</span></div>
+              <h3>Nghe Audio Phật pháp</h3>
+              <p class="muted" style="font-size:.88rem;margin:0">Lắng nghe bài giảng từ chư Tôn đức giúp hiểu và hành trì đúng pháp.</p>
+              <span class="meta">Audio &amp; Video →</span>
+            </a>
+            <a class="card card-hover feature" href="#tu-tap?tab=que" style="color:inherit;text-decoration:none">
+              <div class="top"><span class="icon">🎋</span><span class="count">Đầu năm</span></div>
+              <h3>Rút quẻ đầu năm</h3>
+              <p class="muted" style="font-size:.88rem;margin:0">Thành tâm cầu nguyện, xin một quẻ xăm cùng lời giải chi tiết.</p>
+              <span class="meta">Xin quẻ ngay →</span>
+            </a>
+          </div>
+        </div>
+      </section>
+      <!-- /1.3. DANH MỤC TU TẬP & NGHI LỄ -->
+
+      <!-- 1.4. CÔNG ĐỨC CỦA BẠN & BẢNG CẤP BẬC -->
+      <section class="section section-alt">
+        <div class="container banner">
+          <div class="card" style="background:var(--surface-bright)">
+            <h2>Công đức của bạn</h2>
+            <p class="muted" id="home-merit-desc">Đăng nhập để ghi nhận công đức sau mỗi thời khóa tu tập, dâng hương và rút quẻ.</p>
+            <div id="home-merit-box"></div>
+            <a class="btn btn-primary" id="home-merit-cta" href="#dang-nhap">Ghi danh Phật tử</a>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <h3 style="margin:0">Cấp bậc công đức</h3>
+              <span class="badge badge-soft">Theo tổng điểm</span>
+            </div>
+            <div class="rank-list">
+              <div class="rank-item top1"><span class="pos">01</span><span class="avatar">大</span><span class="name">Đại Thiện Tâm<small>Từ 500 điểm trở lên</small></span><span class="score">500+</span></div>
+              <div class="rank-item"><span class="pos">02</span><span class="avatar">善</span><span class="name">Thiện Tâm<small>Từ 200 điểm</small></span><span class="score">200+</span></div>
+              <div class="rank-item"><span class="pos">03</span><span class="avatar">發</span><span class="name">Phát Tâm<small>Từ 50 điểm</small></span><span class="score">50+</span></div>
+              <div class="rank-item"><span class="pos">04</span><span class="avatar">初</span><span class="name">Sơ Tâm<small>Khởi đầu hành trình</small></span><span class="score">0+</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <!-- /1.4. CÔNG ĐỨC & BẢNG CẤP BẬC -->
+    </main>
+  </div>
+  <!-- /1. CHỨC NĂNG TRANG CHỦ -->
+
+
+  <!-- =========================================================================
+       2. CHỨC NĂNG TRA CỨU THÔNG TIN CHÙA TAM CHÚC (#view-thong-tin)
+       API: GET /api/thong-tin-chua?keyword=&danhMuc=
+            GET /api/thong-tin-chua/{maThongTin}
+       ========================================================================= -->
+  <div id="view-thong-tin" class="spa-view hidden">
+    <!-- 2.1. HERO BANNER KHÁM PHÁ CHÙA TAM CHÚC & THANH TÌM KIẾM -->
+    <section class="info-hero">
+      <div class="container">
+        <div class="info-hero-inner">
+          <span class="info-hero-pill">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L3 7h18L12 2z"/><path d="M5 10h14M6 10v8M10 10v8M14 10v8M18 10v8M3 21h18"/></svg>
+            Di sản văn hóa &amp; Tâm linh Hà Nam
+          </span>
+          <h1>Khám phá chùa Tam Chúc</h1>
+          <p class="info-hero-sub">Hành trình khám phá lịch sử, kiến trúc và những giá trị văn hóa tâm linh.</p>
+
+          <form class="info-hero-search" id="info-search-form">
+            <svg class="search-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input type="text" id="info-keyword" placeholder="Tìm kiếm thông tin, khu vực, công trình...">
+            <button class="btn btn-primary" type="submit">Tìm kiếm</button>
+          </form>
+
+          <div class="info-hero-actions">
+            <button type="button" class="btn btn-jade" id="info-open-map-btn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2V6z"/><path d="M9 4v14M15 6v14"/></svg>
+              Xem bản đồ chỉ dẫn
+            </button>
+            <span class="info-hero-note">Tra cứu tự do không cần đăng nhập • Mở cửa 06:00 – 21:00</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- /2.1. HERO BANNER KHÁM PHÁ CHÙA -->
+
+    <main class="container" style="padding-bottom:64px">
+      <!-- 2.2. DANH MỤC TRA CỨU (6 CHUYÊN MỤC) -->
+      <section class="info-cats-section">
+        <div class="section-head">
+          <div>
+            <h2>Danh mục tra cứu</h2>
+            <p>Chọn chuyên mục để tìm hiểu sâu về lịch sử ngàn năm, quần thể kiến trúc và hướng dẫn chi tiết cho chuyến hành hương.</p>
+          </div>
+          <button type="button" class="info-link-btn" id="info-all-works-btn">Tất cả công trình →</button>
+        </div>
+
+        <div class="info-cat-grid" id="info-featured-cats">
+          <!-- Thẻ 1: Giới thiệu tổng quan -->
+          <article class="info-cat-card" data-cat="Giới thiệu tổng quan" tabindex="0">
+            <div class="info-cat-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21c-4.5 0-8-3-8-7.5C4 9 8 5 12 3c4 2 8 6 8 10.5 0 4.5-3.5 7.5-8 7.5z"/><path d="M12 21V9"/><path d="M12 14c-2.5 0-4.5-1.5-5-4M12 14c2.5 0 4.5-1.5 5-4"/></svg>
+            </div>
+            <h3>Giới thiệu tổng quan</h3>
+            <p>Quần thể danh thắng tâm linh rộng 5.100 ha với thế tựa sơn hướng thủy độc đáo tại Ba Sao, Hà Nam.</p>
+            <div class="info-cat-foot">
+              <span class="meta">Tổng quan di sản</span>
+              <span class="more">Xem chi tiết →</span>
+            </div>
+          </article>
+
+          <!-- Thẻ 2: Lịch sử hình thành -->
+          <article class="info-cat-card" data-cat="Lịch sử hình thành" tabindex="0">
+            <div class="info-cat-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h13a2 2 0 0 1 2 2v12H6a2 2 0 0 0-2 2V5z"/><path d="M8 9h7M8 13h5"/></svg>
+            </div>
+            <h3>Lịch sử hình thành</h3>
+            <p>Dấu ấn hơn 1.000 năm từ thời nhà Đinh, truyền thuyết Tiền Lục Nhạc – Hậu Thất Tinh đến hiện đại.</p>
+            <div class="info-cat-foot">
+              <span class="meta">5 mốc lịch sử</span>
+              <span class="more">Xem chi tiết →</span>
+            </div>
+          </article>
+
+          <!-- Thẻ 3: Kiến trúc và các khu vực -->
+          <article class="info-cat-card" data-cat="Kiến trúc và các khu vực" tabindex="0">
+            <div class="info-cat-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10l9-6 9 6"/><path d="M5 10h14M6 14h12M7 10v10M12 10v10M17 10v10M4 20h16"/></svg>
+            </div>
+            <h3>Kiến trúc và các khu vực</h3>
+            <p>Chiêm ngưỡng trục thần đạo gồm Tam Quan, Vườn Cột Kinh, Điện Quan Âm, Điện Pháp Chủ, Điện Tam Thế và Chùa Ngọc.</p>
+            <div class="info-cat-foot">
+              <span class="meta">6 công trình chính</span>
+              <span class="more">Xem chi tiết →</span>
+            </div>
+          </article>
+
+          <!-- Thẻ 4: Thời gian mở cửa -->
+          <article class="info-cat-card" data-cat="Thời gian mở cửa" tabindex="0">
+            <div class="info-cat-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </div>
+            <h3>Thời gian mở cửa</h3>
+            <p>Cập nhật khung giờ đón khách tại chính điện, Chùa Ngọc, bến thuyền hồ Lục Nhạc và tuyến xe điện.</p>
+            <div class="info-cat-foot">
+              <span class="meta">06:00 – 21:00 hằng ngày</span>
+              <span class="more">Xem chi tiết →</span>
+            </div>
+          </article>
+
+          <!-- Thẻ 5: Quy định tham quan -->
+          <article class="info-cat-card" data-cat="Quy định tham quan" tabindex="0">
+            <div class="info-cat-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9.5 12.5l1.7 1.7 3.5-3.7"/></svg>
+            </div>
+            <h3>Quy định tham quan</h3>
+            <p>Hướng dẫn trang phục trang nghiêm, giữ gìn sự thanh tịnh nơi cửa Phật và bảo vệ cảnh quan sinh thái.</p>
+            <div class="info-cat-foot">
+              <span class="meta">6 nguyên tắc hành hương</span>
+              <span class="more">Xem chi tiết →</span>
+            </div>
+          </article>
+
+          <!-- Thẻ 6: Bản đồ chỉ dẫn -->
+          <article class="info-cat-card" data-cat="Bản đồ chỉ dẫn" data-map="true" tabindex="0">
+            <div class="info-cat-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+            </div>
+            <h3>Bản đồ chỉ dẫn</h3>
+            <p>Định vị trực quan toàn khu vực hồ Lục Nhạc, cổng chùa, tuyến thuyền – xe điện và các điện thờ chính.</p>
+            <div class="info-cat-foot">
+              <span class="meta">Bản đồ &amp; lộ trình</span>
+              <span class="more">Xem chi tiết →</span>
+            </div>
+          </article>
+        </div>
+      </section>
+      <!-- /2.2. DANH MỤC TRA CỨU -->
+
+      <!-- 2.3. DANH SÁCH BÀI VIẾT & KẾT QUẢ TRA CỨU TỪ API -->
+      <section class="info-results-section" id="info-results-section">
+        <div class="info-results-head">
+          <div>
+            <h2 id="info-results-title" style="margin-bottom:2px">Thông tin chi tiết Chùa Tam Chúc</h2>
+            <p class="muted" id="info-results-sub" style="margin:0;font-size:.88rem">Nhấn vào từng bài viết để đọc thông tin đầy đủ về lịch sử, kiến trúc và hướng dẫn tham quan.</p>
+          </div>
+          <div class="info-results-controls">
+            <span class="badge badge-gold" id="info-total-badge">— mục thông tin</span>
+            <select class="input" id="info-danhMuc" style="width:auto;min-width:200px"><option value="">Tất cả danh mục</option></select>
+            <button class="btn btn-outline btn-sm" type="button" id="info-reset-btn">Đặt lại</button>
+          </div>
+        </div>
+
+        <div class="tabs" id="info-cat-tabs" style="margin-bottom:18px"></div>
+        <div id="info-msg"></div>
+        <div class="grid grid-3" id="info-list"></div>
+      </section>
+      <!-- /2.3. DANH SÁCH BÀI VIẾT -->
+    </main>
+
+    <!-- 2.4. MODAL XEM CHI TIẾT THÔNG TIN CHÙA -->
+    <div class="modal-backdrop" id="info-detail-modal">
+      <div class="modal modal-lg">
+        <div class="modal-head"><h3 id="info-d-title">Chi tiết</h3><button class="close-btn" data-close>×</button></div>
+        <div class="modal-body" id="info-d-body"></div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" id="info-d-map-btn">🗺 Bản đồ lộ trình</button>
+          <a class="btn btn-outline" target="_blank" href="https://www.google.com/maps/search/?api=1&query=Ch%C3%B9a+Tam+Ch%C3%BAc+H%C3%A0+Nam">📍 Chỉ đường Google Maps</a>
+          <button class="btn btn-primary" data-close>Đóng</button>
+        </div>
+      </div>
+    </div>
+    <!-- /2.4. MODAL CHI TIẾT THÔNG TIN CHÙA -->
+
+    <!-- 2.5. MODAL BẢN ĐỒ CHỈ DẪN & LỘ TRÌNH HÀNH HƯƠNG -->
+    <div class="modal-backdrop" id="info-map-modal">
+      <div class="modal modal-lg">
+        <div class="modal-head">
+          <h3>🗺 Bản đồ chỉ dẫn &amp; Lộ trình hành hương Chùa Tam Chúc</h3>
+          <button class="close-btn" data-close>×</button>
+        </div>
+        <div class="modal-body">
+          <p class="muted" style="margin-bottom:14px">
+            Địa chỉ: <b>Thị trấn Ba Sao, huyện Kim Bảng, tỉnh Hà Nam</b> (cách trung tâm Hà Nội khoảng 60 km về phía Nam). Nhấn vào từng điểm trên trục thần đạo bên dưới để xem thuyết minh chi tiết:
+          </p>
+
+          <div class="info-route-steps" id="info-route-steps">
+            <button type="button" class="route-step" data-search="Hồ Lục Nhạc"><span class="step-no">1</span><span><b>Thủy Đình &amp; Hồ Lục Nhạc</b><small>Đón khách, bến du thuyền &amp; xe điện</small></span></button>
+            <button type="button" class="route-step" data-search="Cổng Tam Quan"><span class="step-no">2</span><span><b>Cổng Tam Quan Nội</b><small>Cửa ngõ bước vào trục thần đạo</small></span></button>
+            <button type="button" class="route-step" data-search="Vườn Cột Kinh"><span class="step-no">3</span><span><b>Vườn Cột Kinh</b><small>32 cột đá xanh cao 13,5 m</small></span></button>
+            <button type="button" class="route-step" data-search="Điện Quan Âm"><span class="step-no">4</span><span><b>Điện Quan Âm</b><small>Tượng đồng 100 tấn &amp; 8.500 phù điêu</small></span></button>
+            <button type="button" class="route-step" data-search="Điện Pháp Chủ"><span class="step-no">5</span><span><b>Điện Pháp Chủ</b><small>Tượng Phật Thích Ca 150 tấn</small></span></button>
+            <button type="button" class="route-step" data-search="Điện Tam Thế"><span class="step-no">6</span><span><b>Điện Tam Thế</b><small>Chính điện lớn nhất (5.400 m²)</small></span></button>
+            <button type="button" class="route-step" data-search="Chùa Ngọc"><span class="step-no">7</span><span><b>Chùa Ngọc (Đỉnh Thất Tinh)</b><small>299 bậc đá, độ cao 468 m</small></span></button>
+          </div>
+
+          <div class="info-map-frame">
+            <iframe
+              title="Bản đồ vị trí Chùa Tam Chúc, Ba Sao, Kim Bảng, Hà Nam"
+              src="https://maps.google.com/maps?q=Ch%C3%B9a+Tam+Ch%C3%BAc,+Ba+Sao,+Kim+B%E1%BA%A3ng,+H%C3%A0+Nam&t=&z=14&ie=UTF8&iwloc=&output=embed"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"></iframe>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <a class="btn btn-jade" target="_blank" href="https://www.google.com/maps/dir/?api=1&destination=Ch%C3%B9a+Tam+Ch%C3%BAc+H%C3%A0+Nam">📍 Mở chỉ đường trên Google Maps</a>
+          <button type="button" class="btn btn-primary" data-close>Đóng</button>
+        </div>
+      </div>
+    </div>
+    <!-- /2.5. MODAL BẢN ĐỒ CHỈ DẪN -->
+  </div>
+  <!-- /2. CHỨC NĂNG TRA CỨU THÔNG TIN CHÙA -->
+
+
+  <!-- =========================================================================
+       3. CHỨC NĂNG KHÔNG GIAN TU TẬP TRỰC TUYẾN (#view-tu-tap)
+       API: GET/POST /api/tu-tap/dang-thuc-hanh
+            GET /api/lich-su-tu-tap/thong-ke, POST /api/lich-su-tu-tap
+            POST /api/dang-huong
+            POST /api/que/rut-que, GET /api/que/lich-su
+       ========================================================================= -->
+  <div id="view-tu-tap" class="spa-view hidden">
+    <main class="container" style="padding-bottom:56px">
+      <div class="page-head">
+        <div>
+          <h1 style="font-size:2rem">Không gian Tu tập Trực tuyến</h1>
+          <p>Thực hành gõ mõ, lần tràng hạt, dâng hương và xin quẻ — mỗi thời khóa đều được ghi nhận công đức.</p>
+        </div>
+        <span class="badge badge-soft"><span class="dot"></span>&nbsp;<b id="ttap-live-total">0</b>&nbsp;đồng tu đang online</span>
+      </div>
+
+      <!-- 3.1. THANH CHỌN PHÁP MÔN TU TẬP -->
+      <div class="tabs" id="ttap-tabs" style="margin-top:18px">
+        <button type="button" data-tab="mo" class="active">🥁 Gõ mõ</button>
+        <button type="button" data-tab="hat">📿 Đếm tràng hạt</button>
+        <button type="button" data-tab="huong">🕯 Dâng hương</button>
+        <button type="button" data-tab="kinh">📖 Tụng kinh</button>
+        <button type="button" data-tab="que">🎋 Rút quẻ</button>
+      </div>
+
+      <div id="ttap-login-hint" class="alert alert-info hidden">
+        Bạn đang thực hành với tư cách khách. <a href="#dang-nhap?redirect=tu-tap"><b>Đăng nhập</b></a> để lưu lịch sử và tích lũy điểm công đức.
+      </div>
+      <!-- /3.1. THANH CHỌN PHÁP MÔN -->
+
+      <!-- 3.2. PHÂN HỆ GÕ MÕ & ĐẾM TRÀNG HẠT -->
+      <section id="panel-practice" class="card-soft">
+        <div class="practice">
+          <div class="practice-stage" id="ttap-stage">
+            <img class="bg" src="assets/img/mo.jpg" alt="" onerror="this.remove()">
+            <button type="button" class="tap-target" id="mo-btn" aria-label="Gõ mõ">🪵</button>
+            <div class="beads hidden" id="beads"><div class="center" id="bead-center">0</div></div>
+            <div class="stage-overlay">
+              <span>⏱ <span id="ttap-timer" class="mono">00:00</span></span>
+              <span>Phím <b>Space</b> để <span id="action-word">gõ</span></span>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span class="badge"><span class="dot"></span>&nbsp;<span id="ttap-live-type">0</span>&nbsp;người đang cùng thực hành</span>
+              <span class="muted" style="font-size:.8rem" id="ttap-stat-short">—</span>
+            </div>
+            <div>
+              <h2 id="practice-title" style="margin-bottom:4px">Gõ mõ Tỉnh tâm</h2>
+              <p class="muted" id="practice-desc" style="margin:0">Mỗi tiếng mõ là một niệm tỉnh thức. Hãy gõ chậm rãi, đều đặn và giữ hơi thở an nhiên.</p>
+            </div>
+
+            <div class="counter-box">
+              <div>
+                <div class="muted" style="font-size:.8rem" id="count-label">Số lần gõ phiên này</div>
+                <div class="num" id="ttap-count">0</div>
+              </div>
+              <button type="button" class="btn btn-primary btn-lg" id="tap-btn">🥁 Gõ mõ ngay</button>
+            </div>
+
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:6px">
+                <span class="muted">Mục tiêu: <b id="target-label">108</b></span><span class="mono" id="target-pct">0%</span>
+              </div>
+              <div class="progress"><div id="target-bar"></div></div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group" style="margin:0">
+                <label for="ttap-target">Mục tiêu số lần</label>
+                <select class="input" id="ttap-target">
+                  <option value="27">27</option><option value="54">54</option><option value="108" selected>108</option><option value="216">216</option><option value="1080">1080</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin:0">
+                <label>Tùy chọn</label>
+                <div style="display:flex;gap:14px;align-items:center;height:42px">
+                  <label class="checkbox"><input type="checkbox" id="ttap-sound" checked> Âm thanh</label>
+                  <label class="checkbox"><input type="checkbox" id="ttap-auto"> Tự động</label>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:10px">
+              <button type="button" class="btn btn-outline" id="ttap-reset-btn">↺ Đặt lại</button>
+              <button type="button" class="btn btn-tertiary" id="ttap-save-btn" style="flex:1">💾 Lưu / Kết thúc phiên</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-2" style="margin-top:24px">
+          <div class="card">
+            <h3>Thống kê tu tập của bạn</h3>
+            <div class="grid grid-3" id="ttap-stats" style="gap:10px;margin-top:10px"></div>
+          </div>
+          <div class="card">
+            <h3>Các phiên gần đây</h3>
+            <div id="ttap-recent" style="max-height:230px;overflow:auto"></div>
+          </div>
+        </div>
+      </section>
+      <!-- /3.2. PHÂN HỆ GÕ MÕ & ĐẾM TRÀNG HẠT -->
+
+      <!-- 3.3. PHÂN HỆ DÂNG HƯƠNG TRỰC TUYẾN -->
+      <section id="panel-huong" class="card-soft hidden">
+        <div class="practice">
+          <div class="altar" id="altar">
+            <img class="bg" src="assets/img/huong.jpg" alt="" onerror="this.remove()">
+            <div id="altar-idle" style="position:relative;z-index:1;color:#f3e3c4;text-align:center;margin:auto 30px">
+              <div style="font-size:56px">🕯</div>
+              <p style="font-family:var(--font-display);font-size:1.15rem">Thành tâm chọn khu vực thờ, loại hương<br>và gửi lời khấn nguyện</p>
+            </div>
+            <div id="altar-active" class="hidden" style="position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;width:100%">
+              <div style="color:#f6d38a;font-size:.82rem;margin-bottom:14px" id="altar-info"></div>
+              <div class="incense-sticks" id="sticks"></div>
+              <div class="bowl"></div>
+              <div class="prayer-marquee"><span id="prayer-text"></span></div>
+              <div style="color:#f3e3c4;font-size:.8rem;margin-top:10px">Hương còn cháy: <b class="mono" id="burn-left">00:00</b></div>
+            </div>
+          </div>
+
+          <form id="huong-form" style="display:flex;flex-direction:column;gap:4px">
+            <h2 style="margin-bottom:2px">Dâng hương trực tuyến</h2>
+            <p class="muted" style="margin-bottom:10px">Nén tâm hương thay lời tri ân, cầu bình an cho bản thân và gia đình.</p>
+
+            <div class="form-group">
+              <label>Khu vực thờ *</label>
+              <div class="option-grid" id="khuvuc-opts"></div>
+            </div>
+            <div class="form-group">
+              <label>Loại hương *</label>
+              <div class="option-grid" id="huong-opts"></div>
+            </div>
+            <div class="form-group">
+              <label for="burn-time">Thời gian dâng *</label>
+              <select class="input" id="burn-time">
+                <option value="">— Chọn thời gian —</option>
+                <option value="60">1 phút</option><option value="180" selected>3 phút</option><option value="300">5 phút</option><option value="600">10 phút</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="loi-khan">Lời khấn nguyện <span class="muted">(tối đa 255 ký tự)</span></label>
+              <textarea class="input" id="loi-khan" maxlength="255" placeholder="Nam mô A Di Đà Phật. Con xin thành tâm cầu cho gia đình được bình an, mạnh khỏe…"></textarea>
+            </div>
+            <button class="btn btn-primary btn-lg" type="submit" id="huong-btn">🙏 Đồng ý dâng hương</button>
+          </form>
+        </div>
+      </section>
+      <!-- /3.3. PHÂN HỆ DÂNG HƯƠNG -->
+
+      <!-- 3.4. PHÂN HỆ TỤNG KINH TRỰC TUYẾN -->
+      <section id="panel-kinh" class="card-soft hidden">
+        <div class="empty">
+          <div class="emo">📖</div>
+          <h2>Tụng kinh &amp; Nghe Pháp thoại</h2>
+          <p>Kho kinh văn và bài giảng âm thanh, video được cập nhật thường xuyên. Bạn có thể bật audio kinh và quay lại đây gõ mõ cùng lúc.</p>
+          <a class="btn btn-primary" href="#bai-giang">Mở kho Bài giảng &amp; Kinh Phật →</a>
+        </div>
+      </section>
+      <!-- /3.4. PHÂN HỆ TỤNG KINH -->
+
+      <!-- 3.5. PHÂN HỆ RÚT QUẺ ĐẦU NĂM & LỊCH SỬ RÚT QUẺ -->
+      <section id="panel-que" class="card-soft hidden">
+        <div class="practice">
+          <div class="altar" style="justify-content:center;padding:30px">
+            <img class="bg" src="assets/img/que.jpg" alt="" onerror="this.remove()">
+            <div style="position:relative;z-index:1;text-align:center;color:#f3e3c4">
+              <div class="que-tube" id="que-tube">🎋</div>
+              <p style="font-family:var(--font-display);font-size:1.1rem;margin-top:12px">Tịnh tâm, chắp tay khấn nguyện<br>rồi nhấn “Rút quẻ”</p>
+            </div>
+          </div>
+          <div>
+            <h2>Rút quẻ đầu năm</h2>
+            <p class="muted">Hệ thống chọn ngẫu nhiên một quẻ từ kho quẻ xăm, kèm thơ quẻ và lời giải nghĩa chi tiết.</p>
+            <div class="form-group">
+              <label for="loi-cau">Lời cầu nguyện <span class="muted">(có thể để trống)</span></label>
+              <textarea class="input" id="loi-cau" maxlength="255" placeholder="Con xin cầu về công danh, sức khỏe năm mới…"></textarea>
+            </div>
+            <button type="button" class="btn btn-primary btn-lg btn-block" id="que-btn">🎋 Rút quẻ</button>
+            <div id="que-result" style="margin-top:28px"></div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:24px">
+          <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Lịch sử rút quẻ</h3><span class="badge badge-soft" id="que-total">0 lượt</span></div>
+          <div id="que-history" style="margin-top:12px"></div>
+        </div>
+      </section>
+      <!-- /3.5. PHÂN HỆ RÚT QUẺ -->
+    </main>
+  </div>
+  <!-- /3. CHỨC NĂNG KHÔNG GIAN TU TẬP -->
+
+
+  <!-- =========================================================================
+       4. CHỨC NĂNG BÀI GIẢNG, VIDEO & AUDIO KINH PHẬT (#view-bai-giang)
+       API: GET /api/baigiang-video?keyword=&loaiNoiDung=
+            GET /api/baigiang-video/{maNoiDung}
+            POST /api/lich-su-xem
+       ========================================================================= -->
+  <div id="view-bai-giang" class="spa-view hidden">
+    <main class="container" style="padding-bottom:56px">
+      <div class="page-head">
+        <div>
+          <h1 style="font-size:2rem">Bài giảng &amp; Audio Kinh Phật</h1>
+          <p>Lắng nghe pháp thoại, tụng đọc kinh văn và xem video Phật pháp từ chư Tôn đức.</p>
+        </div>
+        <span class="badge badge-soft" id="lec-total-badge">— nội dung</span>
+      </div>
+
+      <!-- 4.1. TRÌNH PHÁT AUDIO CHÍNH (NOW PLAYING) -->
+      <div class="now-playing" style="margin:20px 0 24px" id="now-playing">
+        <button type="button" class="play-btn" id="np-play" title="Phát / Tạm dừng">▶</button>
+        <div>
+          <div class="small" id="np-status">Chưa chọn bài · Hãy chọn một bài giảng bên dưới</div>
+          <h3 id="np-title">Nam mô Bổn Sư Thích Ca Mâu Ni Phật</h3>
+          <div class="small" id="np-sub">—</div>
+        </div>
+        <div class="np-progress">
+          <span id="np-cur">00:00</span>
+          <div class="bar" id="np-bar"><div id="np-fill"></div></div>
+          <span id="np-dur">00:00</span>
+        </div>
+      </div>
+      <!-- /4.1. TRÌNH PHÁT AUDIO -->
+
+      <!-- 4.2. BỘ LỌC LOẠI NỘI DUNG & TÌM KIẾM BÀI GIẢNG -->
+      <div class="admin-toolbar">
+        <div class="tabs" id="lec-type-tabs" style="margin:0"><button type="button" class="active" data-type="">Tất cả</button></div>
+        <form class="search-bar" id="lec-search-form" style="flex:0 1 480px">
+          <input class="input" id="lec-keyword" placeholder="🔍 Tìm theo tiêu đề hoặc giảng sư…">
+          <button class="btn btn-primary" type="submit">Tìm</button>
+          <button class="btn btn-outline" type="button" id="lec-reset-btn">Đặt lại</button>
+        </form>
+      </div>
+      <!-- /4.2. BỘ LỌC & TÌM KIẾM -->
+
+      <!-- 4.3. DANH SÁCH BÀI GIẢNG / VIDEO / KINH PHẬT -->
+      <div id="lec-msg"></div>
+      <div class="grid grid-3" id="lec-list"></div>
+      <!-- /4.3. DANH SÁCH BÀI GIẢNG -->
+    </main>
+
+    <!-- 4.4. MODAL XEM CHI TIẾT BÀI GIẢNG, VIDEO & VĂN BẢN KINH -->
+    <div class="modal-backdrop" id="lec-detail-modal">
+      <div class="modal modal-lg">
+        <div class="modal-head"><h3 id="lec-d-title">Chi tiết</h3><button class="close-btn" data-close>×</button></div>
+        <div class="modal-body" id="lec-d-body"></div>
+      </div>
+    </div>
+    <!-- /4.4. MODAL CHI TIẾT BÀI GIẢNG -->
+  </div>
+  <!-- /4. CHỨC NĂNG BÀI GIẢNG & AUDIO KINH PHẬT -->
+
+
+  <!-- =========================================================================
+       5. CHỨC NĂNG CÔNG ĐỨC & BẢNG VÀNG (#view-cong-duc)
+       API: GET /api/cong-duc/thong-tin
+            GET /api/cong-duc/lich-su?tuNgay=&denNgay=&loaiHoatDong=
+       ========================================================================= -->
+  <div id="view-cong-duc" class="spa-view hidden">
+    <main class="container" style="padding-bottom:56px">
+      <div class="page-head">
+        <div>
+          <h1 style="font-size:2rem">Công đức &amp; Bảng vàng</h1>
+          <p>Theo dõi tổng điểm công đức, cấp bậc hành trì hiện tại và lịch sử tích lũy điểm qua từng thời khóa tu tập.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="btn btn-outline btn-sm" href="#tu-tap">🪷 Thực hành tu tập</a>
+        </div>
+      </div>
+
+      <!-- 5.1. TRẠNG THÁI KHÁCH (MỜI ĐĂNG NHẬP) -->
+      <section id="cd-guest-box" class="card hidden" style="margin-top:20px;text-align:center;padding:42px 24px">
+        <div style="font-size:48px;margin-bottom:10px">🪷</div>
+        <h2 style="margin-bottom:8px">Đăng nhập để xem sổ công đức của bạn</h2>
+        <p class="muted" id="cd-guest-msg" style="max-width:520px;margin:0 auto 22px">
+          Hãy đăng nhập tài khoản Phật tử để theo dõi tổng điểm công đức, cấp bậc hành trì và toàn bộ lịch sử tích điểm từ các hoạt động dâng hương, gõ mõ, đếm tràng hạt, rút quẻ.
+        </p>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+          <a class="btn btn-primary btn-lg" href="#dang-nhap?redirect=cong-duc">Đăng nhập ngay</a>
+          <a class="btn btn-outline btn-lg" href="#dang-nhap?mode=register&redirect=cong-duc">Đăng ký Phật tử</a>
+        </div>
+      </section>
+      <!-- /5.1. TRẠNG THÁI KHÁCH -->
+
+      <!-- 5.2 & 5.3. KHU VỰC PHẬT TỬ ĐÃ ĐĂNG NHẬP -->
+      <section id="cd-member-box" class="hidden" style="margin-top:20px">
+        <!-- 5.2. 3 THẺ THỐNG KÊ CÔNG ĐỨC CÁ NHÂN -->
+        <div class="grid grid-3">
+          <div class="card stat">
+            <div class="label">Tổng điểm công đức</div>
+            <div class="value" id="cd-stat-points">—</div>
+            <div class="hint" id="cd-stat-points-hint">Đang tải dữ liệu…</div>
+          </div>
+          <div class="card stat">
+            <div class="label">Cấp bậc công đức hiện tại</div>
+            <div class="value" id="cd-stat-rank" style="font-family:var(--font-display);font-size:1.75rem;line-height:1.35">—</div>
+            <div class="progress" style="margin:8px 0 6px"><div id="cd-rank-bar"></div></div>
+            <div class="hint" id="cd-stat-rank-hint">—</div>
+          </div>
+          <div class="card stat">
+            <div class="label">Số lượt tích điểm</div>
+            <div class="value" id="cd-stat-count">—</div>
+            <div class="hint" id="cd-stat-count-hint">Tổng số lần được ghi nhận công đức</div>
+          </div>
+        </div>
+        <!-- /5.2. 3 THẺ THỐNG KÊ -->
+
+        <div id="cd-info-msg" style="margin-top:16px"></div>
+
+        <!-- 5.3. BỘ LỌC & BẢNG LỊCH SỬ TÍCH LŨY ĐIỂM CÔNG ĐỨC -->
+        <div class="card" style="margin-top:20px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+            <div>
+              <h3 style="margin:0">Lịch sử tích lũy điểm công đức</h3>
+              <p class="muted" style="margin:2px 0 0;font-size:.85rem">Lọc theo khoảng thời gian và loại hoạt động tu tập.</p>
+            </div>
+            <span class="badge badge-gold" id="cd-history-badge">0 lượt</span>
+          </div>
+
+          <form id="cd-user-filter-form" class="card-soft" style="padding:14px 16px;margin-bottom:16px">
+            <div class="grid grid-4" style="gap:12px;align-items:end">
+              <div class="form-group" style="margin:0">
+                <label for="cd-user-tuNgay">Từ ngày</label>
+                <input type="date" class="input" id="cd-user-tuNgay" name="tuNgay">
+              </div>
+              <div class="form-group" style="margin:0">
+                <label for="cd-user-denNgay">Đến ngày</label>
+                <input type="date" class="input" id="cd-user-denNgay" name="denNgay">
+              </div>
+              <div class="form-group" style="margin:0">
+                <label for="cd-user-loaiHoatDong">Loại hoạt động</label>
+                <select class="input" id="cd-user-loaiHoatDong" name="loaiHoatDong">
+                  <option value="">Tất cả hoạt động</option>
+                  <option value="DANG_HUONG">🕯 Dâng hương</option>
+                  <option value="GO_MO">🥁 Gõ mõ</option>
+                  <option value="DEM_TRANG_HAT">📿 Đếm tràng hạt</option>
+                  <option value="RUT_QUE">🎋 Rút quẻ</option>
+                </select>
+              </div>
+              <div style="display:flex;gap:8px">
+                <button class="btn btn-primary" type="submit" style="flex:1">🔍 Lọc</button>
+                <button class="btn btn-outline" type="button" id="cd-user-reset-btn">Đặt lại</button>
+              </div>
+            </div>
+          </form>
+
+          <div id="cd-history-error"></div>
+          <div id="cd-history-list"></div>
+        </div>
+        <!-- /5.3. LỊCH SỬ CÔNG ĐỨC -->
+      </section>
+
+      <!-- 5.4. BẢNG 4 CẤP BẬC CÔNG ĐỨC -->
+      <section style="margin-top:32px">
+        <div class="section-head" style="margin-bottom:16px">
+          <div>
+            <h2 style="margin-bottom:4px">Bảng cấp bậc công đức</h2>
+            <p>Cấp bậc được hệ thống xét tự động dựa trên tổng điểm công đức tích lũy của Phật tử.</p>
+          </div>
+          <span class="badge badge-soft">4 cấp bậc hành trì</span>
+        </div>
+        <div class="grid grid-4" id="cd-ranks-grid"></div>
+      </section>
+      <!-- /5.4. BẢNG 4 CẤP BẬC -->
+    </main>
+  </div>
+  <!-- /5. CHỨC NĂNG CÔNG ĐỨC & BẢNG VÀNG -->
+
+
+  <!-- =========================================================================
+       6. CHỨC NĂNG ĐĂNG NHẬP, ĐĂNG KÝ & CẤU HÌNH API (#view-dang-nhap)
+       API: POST /api/auth/login, POST /api/auth/register
+       ========================================================================= -->
+  <div id="view-dang-nhap" class="spa-view hidden">
+    <div class="auth-top">
+      <a class="btn btn-outline btn-sm" href="#home">← Quay lại Trang chủ</a>
+      <a class="brand" href="#home"><span class="brand-mark">卍</span>Tam Chúc Cổ Tự</a>
+    </div>
+
+    <main class="auth-main">
+      <div class="card auth-card">
+        <h2>Ghi danh Phật tử</h2>
+        <p class="sub" id="auth-sub">Đăng nhập để lưu hành trình tu tập, dâng hương và tích lũy công đức.</p>
+
+        <div id="already-logged" class="alert alert-info hidden" style="font-size:.84rem"></div>
+
+        <div class="segmented" id="auth-toggle" role="tablist">
+          <button type="button" class="active" data-mode="login" role="tab" aria-selected="true">Đăng nhập</button>
+          <button type="button" data-mode="register" role="tab" aria-selected="false">Đăng ký</button>
+        </div>
+
+        <div id="auth-alert"></div>
+
+        <!-- 6.1. FORM ĐĂNG NHẬP TÀI KHOẢN PHẬT TỬ -->
+        <form id="login-form" novalidate>
+          <div class="form-group">
+            <label for="login-email">Email *</label>
+            <input type="email" class="input" id="login-email" autocomplete="email" required placeholder="phattu@example.com">
+          </div>
+          <div class="form-group">
+            <label for="login-pass">Mật khẩu *</label>
+            <div style="position:relative">
+              <input type="password" class="input" id="login-pass" autocomplete="current-password" required placeholder="Nhập mật khẩu" style="padding-right:42px">
+              <button type="button" class="btn-ghost" id="toggle-login-pass" title="Hiện / Ẩn mật khẩu"
+                style="position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;padding:4px 8px;color:var(--text-muted)">👁</button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg btn-block" id="login-btn" style="margin-top:6px">Đăng nhập</button>
+        </form>
+        <!-- /6.1. FORM ĐĂNG NHẬP -->
+
+        <!-- 6.2. FORM ĐĂNG KÝ TÀI KHOẢN PHẬT TỬ -->
+        <form id="register-form" class="hidden" novalidate>
+          <div class="form-group">
+            <label for="reg-name">Họ và tên *</label>
+            <input type="text" class="input" id="reg-name" maxlength="255" autocomplete="name" required placeholder="Nguyễn Văn A">
+          </div>
+          <div class="form-group">
+            <label for="reg-email">Email *</label>
+            <input type="email" class="input" id="reg-email" maxlength="255" autocomplete="email" required placeholder="phattu@example.com">
+          </div>
+          <div class="form-group">
+            <label for="reg-phone">Số điện thoại <span class="muted">(không bắt buộc)</span></label>
+            <input type="tel" class="input" id="reg-phone" maxlength="15" autocomplete="tel" placeholder="VD: 0912345678">
+          </div>
+          <div class="form-group">
+            <label for="reg-pass">Mật khẩu * <span class="muted">(tối thiểu 6 ký tự)</span></label>
+            <input type="password" class="input" id="reg-pass" minlength="6" maxlength="100" autocomplete="new-password" required placeholder="Nhập mật khẩu">
+          </div>
+          <div class="form-group">
+            <label for="reg-pass2">Xác nhận mật khẩu *</label>
+            <input type="password" class="input" id="reg-pass2" minlength="6" maxlength="100" autocomplete="new-password" required placeholder="Nhập lại mật khẩu">
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg btn-block" id="reg-btn" style="margin-top:6px">Đăng ký Phật tử</button>
+        </form>
+        <!-- /6.2. FORM ĐĂNG KÝ -->
+
+        <!-- Cấu hình nhanh địa chỉ API_BASE -->
+        <div style="margin-top:20px;padding-top:14px;border-top:1px solid var(--outline-variant);display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.78rem;flex-wrap:wrap">
+          <span class="muted">API: <code class="mono" id="cur-api-base" style="color:var(--primary)"></code></span>
+          <button type="button" class="btn btn-ghost btn-sm" id="open-api-cfg" style="padding:3px 8px;font-size:.78rem">⚙ Đổi địa chỉ API</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- 6.3. MODAL CẤU HÌNH ĐỊA CHỈ MÁY CHỦ API (API_BASE) -->
+    <div class="modal-backdrop" id="api-modal">
+      <div class="modal" style="width:min(460px,100%)">
+        <div class="modal-head">
+          <h3>Cấu hình địa chỉ máy chủ API</h3>
+          <button class="close-btn" data-close>×</button>
+        </div>
+        <form id="api-form">
+          <div class="modal-body">
+            <p class="muted" style="font-size:.86rem">
+              Nếu backend ASP.NET Core chạy ở cổng khác (ví dụ HTTPS <span class="mono">https://localhost:7210</span> hoặc cổng tùy chỉnh), bạn có thể đổi tại đây. Mặc định: <span class="mono">http://localhost:5250</span>.
+            </p>
+            <div class="form-group" style="margin-bottom:0">
+              <label for="api-input">Địa chỉ API (API_BASE)</label>
+              <input type="url" class="input mono" id="api-input" placeholder="http://localhost:5250" required>
+            </div>
+            <div id="api-err" style="margin-top:10px"></div>
+          </div>
+          <div class="modal-foot" style="justify-content:space-between">
+            <button type="button" class="btn btn-outline btn-sm" id="api-reset">Khôi phục mặc định</button>
+            <div style="display:flex;gap:8px">
+              <button type="button" class="btn btn-outline" data-close>Hủy</button>
+              <button type="submit" class="btn btn-primary">Lưu &amp; Áp dụng</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+    <!-- /6.3. MODAL CẤU HÌNH API -->
+  </div>
+  <!-- /6. CHỨC NĂNG ĐĂNG NHẬP & ĐĂNG KÝ -->
+
+
+  <!-- =========================================================================
+       7. CHỨC NĂNG QUẢN TRỊ HỆ THỐNG – ADMIN (#view-admin)
+       API: /api/admin/thong-tin-chua, /api/admin/baigiang-video,
+            /api/admin/que, /api/admin/lich-su-cong-duc, /api/admin/quy-tac-cong-duc
+       ========================================================================= -->
+  <div id="view-admin" class="spa-view hidden">
+    <!-- 7.1. MÀN HÌNH KIỂM TRA QUYỀN QUẢN TRỊ -->
+    <main id="admin-guard" class="container hidden" style="padding:56px 0">
+      <div class="card" style="max-width:540px;margin:0 auto;text-align:center;padding:42px 28px">
+        <div style="font-size:48px;margin-bottom:10px">🔐</div>
+        <h2 style="margin-bottom:8px">Yêu cầu quyền Quản trị</h2>
+        <p class="muted" id="guard-desc" style="margin-bottom:22px">
+          Trang quản trị chỉ dành cho tài khoản có vai trò Quản trị (<span class="mono">Admin</span> / <span class="mono">QuanTri</span>). Vui lòng đăng nhập bằng tài khoản quản trị để tiếp tục.
+        </p>
+        <div id="guard-actions" style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+          <a class="btn btn-primary btn-lg" href="#dang-nhap?redirect=admin">Đăng nhập Quản trị</a>
+          <a class="btn btn-outline btn-lg" href="#home">← Về Trang chủ</a>
+        </div>
+      </div>
+    </main>
+    <!-- /7.1. MÀN HÌNH KIỂM TRA QUYỀN -->
+
+    <!-- KHU VỰC QUẢN TRỊ CHÍNH -->
+    <div id="admin-app" class="admin-layout hidden">
+      <!-- 7.2. MENU ĐIỀU HƯỚNG QUẢN TRỊ (SIDEBAR) -->
+      <aside class="admin-side">
+        <h4>Quản trị Tam Chúc</h4>
+        <button type="button" class="active" data-section="thong-tin">🛕 Thông tin chùa</button>
+        <button type="button" data-section="bai-giang">🎧 Bài giảng &amp; Kinh Phật</button>
+        <button type="button" data-section="que">🎋 Kho dữ liệu quẻ</button>
+        <button type="button" data-section="cong-duc">🪷 Công đức &amp; Quy tắc</button>
+      </aside>
+      <!-- /7.2. SIDEBAR QUẢN TRỊ -->
+
+      <main class="admin-main">
+        <!-- 7.3. QUẢN LÝ THÔNG TIN CHÙA TAM CHÚC -->
+        <section id="sec-thong-tin">
+          <div class="admin-toolbar">
+            <div>
+              <h1 style="font-size:1.7rem;margin:0">Quản lý Thông tin chùa Tam Chúc</h1>
+              <p class="muted" style="margin:2px 0 0;font-size:.88rem">Thêm, chỉnh sửa, ẩn/hiện bài giới thiệu, lịch sử, kiến trúc, giờ mở cửa và hình ảnh minh họa.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="tt-add-btn">+ Thêm thông tin</button>
+          </div>
+
+          <div class="card" style="margin-bottom:16px;padding:14px 16px">
+            <form id="tt-filter-form" class="search-bar">
+              <input class="input" id="tt-keyword" placeholder="🔍 Tìm theo tiêu đề hoặc nội dung…">
+              <select class="input" id="tt-danhMuc" style="flex:0 0 210px">
+                <option value="">Tất cả danh mục</option>
+              </select>
+              <button type="submit" class="btn btn-primary">Tìm kiếm</button>
+              <button type="button" class="btn btn-outline" id="tt-reset-btn">Đặt lại</button>
+              <span class="badge badge-soft" id="tt-total">0 mục</span>
+            </form>
+          </div>
+
+          <div id="tt-msg"></div>
+          <div id="tt-list"></div>
+        </section>
+        <!-- /7.3. QUẢN LÝ THÔNG TIN CHÙA -->
+
+        <!-- 7.4. QUẢN LÝ KHO BÀI GIẢNG & KINH PHẬT -->
+        <section id="sec-bai-giang" class="hidden">
+          <div class="admin-toolbar">
+            <div>
+              <h1 style="font-size:1.7rem;margin:0">Quản lý Kho bài giảng &amp; Kinh Phật</h1>
+              <p class="muted" style="margin:2px 0 0;font-size:.88rem">Quản lý bài giảng audio, video Phật pháp và kinh văn (xóa mềm để bảo toàn lịch sử xem).</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="bg-add-btn">+ Thêm bài giảng / kinh</button>
+          </div>
+
+          <div class="card" style="margin-bottom:16px;padding:14px 16px">
+            <form id="bg-filter-form" class="search-bar">
+              <input class="input" id="bg-keyword" placeholder="🔍 Tìm theo tiêu đề hoặc tên giảng sư…">
+              <button type="submit" class="btn btn-primary">Tìm kiếm</button>
+              <button type="button" class="btn btn-outline" id="bg-reset-btn">Đặt lại</button>
+              <span class="badge badge-soft" id="bg-total">0 nội dung</span>
+            </form>
+          </div>
+
+          <div id="bg-msg"></div>
+          <div id="bg-list"></div>
+        </section>
+        <!-- /7.4. QUẢN LÝ KHO BÀI GIẢNG -->
+
+        <!-- 7.5. QUẢN LÝ KHO DỮ LIỆU QUẺ -->
+        <section id="sec-que" class="hidden">
+          <div class="admin-toolbar">
+            <div>
+              <h1 style="font-size:1.7rem;margin:0">Quản lý Kho dữ liệu quẻ</h1>
+              <p class="muted" style="margin:2px 0 0;font-size:.88rem">Quản lý số quẻ, tên quẻ, loại quẻ, bài thơ và lời giải nghĩa. Quẻ đã có lịch sử rút sẽ không thể xóa cứng (chỉ ẩn).</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="q-add-btn">+ Thêm quẻ mới</button>
+          </div>
+
+          <div class="card" style="margin-bottom:16px;padding:14px 16px">
+            <form id="q-filter-form" class="search-bar">
+              <input class="input" id="q-keyword" placeholder="🔍 Tìm số quẻ, tên quẻ, nội dung…">
+              <select class="input" id="q-loaiQue" style="flex:0 0 190px">
+                <option value="">Tất cả loại quẻ</option>
+              </select>
+              <select class="input" id="q-trangThai" style="flex:0 0 175px">
+                <option value="">Tất cả trạng thái</option>
+                <option value="true">Đang hiển thị</option>
+                <option value="false">Đang ẩn</option>
+              </select>
+              <button type="submit" class="btn btn-primary">Tìm kiếm</button>
+              <button type="button" class="btn btn-outline" id="q-reset-btn">Đặt lại</button>
+              <span class="badge badge-soft" id="q-total">0 quẻ</span>
+            </form>
+          </div>
+
+          <div id="q-msg"></div>
+          <div id="q-list"></div>
+        </section>
+        <!-- /7.5. QUẢN LÝ KHO DỮ LIỆU QUẺ -->
+
+        <!-- 7.6. QUẢN LÝ CÔNG ĐỨC & QUY TẮC TÍNH ĐIỂM -->
+        <section id="sec-cong-duc" class="hidden">
+          <div class="admin-toolbar">
+            <div>
+              <h1 style="font-size:1.7rem;margin:0">Công đức &amp; Quy tắc tính điểm</h1>
+              <p class="muted" style="margin:2px 0 0;font-size:.88rem">Cấu hình mức điểm thưởng, giới hạn lượt mỗi ngày và tra cứu lịch sử công đức toàn hệ thống.</p>
+            </div>
+          </div>
+
+          <!-- Bảng cấu hình quy tắc tính điểm -->
+          <div class="card" style="margin-bottom:24px">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+              <div>
+                <h3 style="margin:0">Quy tắc tính điểm công đức</h3>
+                <p class="muted" style="margin:2px 0 0;font-size:.84rem">Nhấn “Chỉnh sửa” để thay đổi tên hoạt động, điểm thưởng, giới hạn lượt/ngày hoặc bật/tắt quy tắc.</p>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="qt-reload-btn">↻ Tải lại</button>
+            </div>
+            <div id="qt-msg"></div>
+            <div id="qt-list"></div>
+          </div>
+
+          <!-- Bảng lịch sử tích lũy công đức toàn hệ thống -->
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+              <div>
+                <h3 style="margin:0">Lịch sử tích lũy công đức Phật tử</h3>
+                <p class="muted" style="margin:2px 0 0;font-size:.84rem">Tra cứu theo tên Phật tử và khoảng thời gian tích điểm.</p>
+              </div>
+              <span class="badge badge-gold" id="cd-total">0 lượt</span>
+            </div>
+
+            <form id="cd-filter-form" class="card-soft" style="padding:14px 16px;margin-bottom:16px">
+              <div class="grid grid-4" style="gap:12px;align-items:end">
+                <div class="form-group" style="margin:0">
+                  <label for="cd-keyword">Tên Phật tử</label>
+                  <input class="input" id="cd-keyword" placeholder="🔍 Nhập họ tên Phật tử…">
+                </div>
+                <div class="form-group" style="margin:0">
+                  <label for="cd-tuNgay">Từ ngày</label>
+                  <input type="date" class="input" id="cd-tuNgay">
+                </div>
+                <div class="form-group" style="margin:0">
+                  <label for="cd-denNgay">Đến ngày</label>
+                  <input type="date" class="input" id="cd-denNgay">
+                </div>
+                <div style="display:flex;gap:8px">
+                  <button type="submit" class="btn btn-primary" style="flex:1">🔍 Lọc</button>
+                  <button type="button" class="btn btn-outline" id="cd-reset-btn">Đặt lại</button>
+                </div>
+              </div>
+            </form>
+
+            <div id="cd-msg"></div>
+            <div id="cd-list"></div>
+          </div>
+        </section>
+        <!-- /7.6. QUẢN LÝ CÔNG ĐỨC & QUY TẮC -->
+      </main>
+    </div>
+
+    <!-- 7.7. CÁC MODAL BIỂU MẪU & XEM CHI TIẾT CỦA QUẢN TRỊ -->
+    <!-- Modal xem chi tiết dùng chung trong Admin -->
+    <div class="modal-backdrop" id="admin-detail-modal">
+      <div class="modal modal-lg">
+        <div class="modal-head">
+          <h3 id="admin-d-title">Chi tiết</h3>
+          <button class="close-btn" data-close>×</button>
+        </div>
+        <div class="modal-body" id="admin-d-body"></div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-primary" data-close>Đóng</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Thêm / Sửa Thông tin chùa (FormData) -->
+    <div class="modal-backdrop" id="tt-modal">
+      <div class="modal modal-lg">
+        <div class="modal-head">
+          <h3 id="tt-modal-title">Thêm thông tin chùa</h3>
+          <button class="close-btn" data-close>×</button>
+        </div>
+        <form id="tt-form" novalidate>
+          <div class="modal-body">
+            <div id="tt-form-err"></div>
+            <input type="hidden" id="tt-id">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="tt-f-tieuDe">Tiêu đề * <span class="muted">(tối đa 255 ký tự)</span></label>
+                <input type="text" class="input" id="tt-f-tieuDe" maxlength="255" required placeholder="VD: Giới thiệu Điện Tam Thế">
+              </div>
+              <div class="form-group">
+                <label for="tt-f-danhMuc">Danh mục * <span class="muted">(tối đa 255 ký tự)</span></label>
+                <input type="text" class="input" id="tt-f-danhMuc" list="tt-danhMuc-list" maxlength="255" required placeholder="Chọn hoặc nhập chuyên mục…">
+                <datalist id="tt-danhMuc-list">
+                  <option value="Giới thiệu tổng quan"></option>
+                  <option value="Lịch sử hình thành"></option>
+                  <option value="Kiến trúc và các khu vực"></option>
+                  <option value="Thời gian mở cửa"></option>
+                  <option value="Quy định tham quan"></option>
+                  <option value="Bản đồ chỉ dẫn"></option>
+                </datalist>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="tt-f-noiDung">Nội dung *</label>
+              <textarea class="input" id="tt-f-noiDung" rows="6" required placeholder="Nhập nội dung chi tiết thông tin chùa…"></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="tt-f-hinhAnh">Hình ảnh minh họa <span class="muted">(.jpg, .jpeg, .png, .webp · tối đa 5 MB)</span></label>
+                <input type="file" class="input" id="tt-f-hinhAnh" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+                <div id="tt-img-hint" class="muted" style="font-size:.78rem"></div>
+              </div>
+              <div class="form-group">
+                <label>Trạng thái hiển thị</label>
+                <div style="display:flex;align-items:center;height:42px">
+                  <label class="checkbox"><input type="checkbox" id="tt-f-trangThai" checked> Hiển thị công khai cho Phật tử</label>
+                </div>
+              </div>
+            </div>
+
+            <div id="tt-img-preview-wrap" class="hidden" style="margin-top:4px">
+              <img id="tt-img-preview" alt="Xem trước hình ảnh" style="max-height:200px;border-radius:var(--radius-sm);border:1px solid var(--outline-variant);object-fit:cover">
+            </div>
+          </div>
+          <div class="modal-foot">
+            <button type="button" class="btn btn-outline" data-close>Hủy</button>
+            <button type="submit" class="btn btn-primary" id="tt-save-btn">Lưu thông tin</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal Thêm / Sửa Bài giảng & Kinh Phật (JSON) -->
+    <div class="modal-backdrop" id="bg-modal">
+      <div class="modal modal-lg">
+        <div class="modal-head">
+          <h3 id="bg-modal-title">Thêm bài giảng / kinh Phật</h3>
+          <button class="close-btn" data-close>×</button>
+        </div>
+        <form id="bg-form" novalidate>
+          <div class="modal-body">
+            <div id="bg-form-err"></div>
+            <input type="hidden" id="bg-id">
+            <div class="form-group">
+              <label for="bg-f-tieuDe">Tiêu đề * <span class="muted">(tối đa 255 ký tự)</span></label>
+              <input type="text" class="input" id="bg-f-tieuDe" maxlength="255" required placeholder="VD: Kinh Phổ Môn – Giảng giải chi tiết">
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="bg-f-tenGiangSu">Tên giảng sư * <span class="muted">(tối đa 255 ký tự)</span></label>
+                <input type="text" class="input" id="bg-f-tenGiangSu" maxlength="255" required placeholder="VD: Thượng tọa Thích Minh Quang">
+              </div>
+              <div class="form-group">
+                <label for="bg-f-loaiNoiDung">Loại nội dung * <span class="muted">(tối đa 255 ký tự)</span></label>
+                <input type="text" class="input" id="bg-f-loaiNoiDung" list="bg-loai-list" maxlength="255" required placeholder="Audio Phật pháp, Video bài giảng, Kinh Phật…">
+                <datalist id="bg-loai-list">
+                  <option value="Audio Phật pháp"></option>
+                  <option value="Video bài giảng"></option>
+                  <option value="Kinh Phật"></option>
+                </datalist>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="bg-f-thoiLuong">Thời lượng (phút) <span class="muted">(số nguyên ≥ 0)</span></label>
+                <input type="number" class="input mono" id="bg-f-thoiLuong" min="0" step="1" placeholder="VD: 35">
+              </div>
+              <div class="form-group">
+                <label>Trạng thái hiển thị</label>
+                <div style="display:flex;align-items:center;height:42px">
+                  <label class="checkbox"><input type="checkbox" id="bg-f-trangThai" checked> Hiển thị công khai</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="bg-f-duongDanTep">Đường dẫn tệp phát <span class="muted">(.mp3, .mp4, .pdf)</span></label>
+                <input type="text" class="input mono" id="bg-f-duongDanTep" maxlength="255" placeholder="https://... hoặc /media/kinh.mp3">
+                <span class="muted" style="font-size:.76rem">URL http(s) hoặc đường dẫn bắt đầu bằng <code>/</code>, đuôi .mp3, .mp4, .pdf.</span>
+              </div>
+              <div class="form-group">
+                <label for="bg-f-hinhAnh">Đường dẫn hình ảnh <span class="muted">(.jpg, .jpeg, .png, .webp)</span></label>
+                <input type="text" class="input mono" id="bg-f-hinhAnh" maxlength="255" placeholder="https://... hoặc /uploads/anh.jpg">
+                <span class="muted" style="font-size:.76rem">URL http(s) hoặc đường dẫn bắt đầu bằng <code>/</code>, đuôi .jpg, .jpeg, .png, .webp.</span>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom:0">
+              <label for="bg-f-noiDungVanBan">Nội dung văn bản / Kinh văn <span class="muted">(không bắt buộc)</span></label>
+              <textarea class="input" id="bg-f-noiDungVanBan" rows="5" placeholder="Nhập kinh văn hoặc tóm tắt nội dung bài giảng…"></textarea>
+            </div>
+          </div>
+          <div class="modal-foot">
+            <button type="button" class="btn btn-outline" data-close>Hủy</button>
+            <button type="submit" class="btn btn-primary" id="bg-save-btn">Lưu bài giảng</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal Thêm / Sửa Quẻ (JSON) -->
+    <div class="modal-backdrop" id="q-modal">
+      <div class="modal modal-lg">
+        <div class="modal-head">
+          <h3 id="q-modal-title">Thêm quẻ mới</h3>
+          <button class="close-btn" data-close>×</button>
+        </div>
+        <form id="q-form" novalidate>
+          <div class="modal-body">
+            <div id="q-form-err"></div>
+            <input type="hidden" id="q-id">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="q-f-soQue">Số quẻ * <span class="muted">(số nguyên dương, duy nhất)</span></label>
+                <input type="number" class="input mono" id="q-f-soQue" min="1" step="1" required placeholder="VD: 1">
+              </div>
+              <div class="form-group">
+                <label for="q-f-loaiQue">Loại quẻ * <span class="muted">(tối đa 255 ký tự)</span></label>
+                <input type="text" class="input" id="q-f-loaiQue" list="q-loai-list" maxlength="255" required placeholder="VD: Thượng thượng, Thượng cát, Trung bình…">
+                <datalist id="q-loai-list">
+                  <option value="Thượng thượng"></option>
+                  <option value="Thượng cát"></option>
+                  <option value="Trung cát"></option>
+                  <option value="Trung bình"></option>
+                  <option value="Hạ cát"></option>
+                  <option value="Hạ hạ"></option>
+                </datalist>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="q-f-tenQue">Tên quẻ * <span class="muted">(duy nhất, tối đa 255 ký tự)</span></label>
+                <input type="text" class="input" id="q-f-tenQue" maxlength="255" required placeholder="VD: Quẻ Đại Cát – Hoa Khai Phú Quý">
+              </div>
+              <div class="form-group">
+                <label>Trạng thái khả dụng</label>
+                <div style="display:flex;align-items:center;height:42px">
+                  <label class="checkbox"><input type="checkbox" id="q-f-trangThai" checked> Cho phép rút quẻ này</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="q-f-noiDung">Nội dung / Thơ quẻ *</label>
+              <textarea class="input" id="q-f-noiDung" rows="4" required placeholder="Nhập bài thơ hoặc nội dung chính của quẻ…"></textarea>
+            </div>
+
+            <div class="form-group" style="margin-bottom:0">
+              <label for="q-f-loiGiaiNghia">Lời giải nghĩa *</label>
+              <textarea class="input" id="q-f-loiGiaiNghia" rows="5" required placeholder="Nhập lời giải nghĩa chi tiết cho Phật tử…"></textarea>
+            </div>
+          </div>
+          <div class="modal-foot">
+            <button type="button" class="btn btn-outline" data-close>Hủy</button>
+            <button type="submit" class="btn btn-primary" id="q-save-btn">Lưu quẻ</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal Chỉnh sửa Quy tắc tính điểm công đức -->
+    <div class="modal-backdrop" id="qt-modal">
+      <div class="modal" style="width:min(520px,100%)">
+        <div class="modal-head">
+          <h3>Chỉnh sửa quy tắc công đức</h3>
+          <button class="close-btn" data-close>×</button>
+        </div>
+        <form id="qt-form" novalidate>
+          <div class="modal-body">
+            <div id="qt-form-err"></div>
+            <input type="hidden" id="qt-id">
+            <div class="form-group">
+              <label>Mã hoạt động</label>
+              <input type="text" class="input mono" id="qt-f-maHoatDong" readonly style="background:var(--surface-container)">
+            </div>
+            <div class="form-group">
+              <label for="qt-f-tenHoatDong">Tên hoạt động * <span class="muted">(tối đa 255 ký tự)</span></label>
+              <input type="text" class="input" id="qt-f-tenHoatDong" maxlength="255" required>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="qt-f-mucDiemThuong">Mức điểm thưởng * <span class="muted">(≥ 0)</span></label>
+                <input type="number" class="input mono" id="qt-f-mucDiemThuong" min="0" step="1" required>
+              </div>
+              <div class="form-group">
+                <label for="qt-f-gioiHanLuotNgay">Giới hạn lượt / ngày * <span class="muted">(≥ 0)</span></label>
+                <input type="number" class="input mono" id="qt-f-gioiHanLuotNgay" min="0" step="1" required>
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:0">
+              <label class="checkbox"><input type="checkbox" id="qt-f-trangThai"> Đang áp dụng cộng điểm công đức</label>
+            </div>
+          </div>
+          <div class="modal-foot">
+            <button type="button" class="btn btn-outline" data-close>Hủy</button>
+            <button type="submit" class="btn btn-primary" id="qt-save-btn">Cập nhật quy tắc</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <!-- /7.7. CÁC MODAL CỦA QUẢN TRỊ -->
+  </div>
+  <!-- /7. CHỨC NĂNG QUẢN TRỊ HỆ THỐNG -->
+
+
+  <!-- =========================================================================
+       8. CHÂN TRANG CHUNG (FOOTER)
+       ========================================================================= -->
+  <footer id="site-footer"></footer>
+  <!-- /8. CHÂN TRANG -->
+
+
+  <!-- =========================================================================
+       TẬP LỆNH XỬ LÝ LOGIC & KẾT NỐI API
+       ========================================================================= -->
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/tu-tap.js"></script>
+  <script src="assets/js/admin.js"></script>
+</body>
+</html>
